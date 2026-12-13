@@ -1,7 +1,6 @@
 package taller;
 
 import java.io.PrintStream;
-import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -27,7 +26,9 @@ public final class Pantalla {
                 switch (leer("Opción")) {
                     case "1" -> menuAdministrador();
                     case "2" -> abrirSesionMecanico();
-                    case "0" -> { return; }
+                    case "0" -> {
+                        return;
+                    }
                     default -> salida.println("Opción desconocida.");
                 }
             }
@@ -228,7 +229,7 @@ public final class Pantalla {
         String dni = leer("DNI del cliente");
         int dias = entero("Número de días");
         controlador.iniciarAlquiler(dni, dias);
-        BigDecimal total;
+        double total;
         do {
             total = controlador.introducirVehiculo(leer("ID del vehículo de cortesía"));
             salida.println("Total provisional: " + euros(total));
@@ -240,12 +241,12 @@ public final class Pantalla {
 
     private void registrarDevolucion() {
         int id = entero("ID del alquiler");
-        BigDecimal ajuste = controlador.introducirIDAlquiler(id);
+        double ajuste = controlador.introducirIDAlquiler(id);
         salida.println(controlador.reciboAlquilerEnCurso());
-        if (ajuste.signum() > 0) {
+        if (ajuste > 0) {
             salida.println("Recargo por retraso: " + euros(ajuste));
-        } else if (ajuste.signum() < 0) {
-            salida.println("Reintegro por devolución anticipada: " + euros(ajuste.abs()));
+        } else if (ajuste < 0) {
+            salida.println("Reintegro por devolución anticipada: " + euros(Math.abs(ajuste)));
         } else {
             salida.println("Devolución en plazo. Ajuste: " + euros(ajuste));
         }
@@ -329,7 +330,7 @@ public final class Pantalla {
         controlador.identificarOrden(entero("ID de la orden en reparación"));
         String intervencion = leer("Intervención realizada");
         String resultado = leer("Resultado");
-        BigDecimal coste = importe("Coste de la reparación en euros");
+        double coste = importe("Coste de la reparación en euros");
         if (confirmar("¿Finalizar la orden con un coste de " + euros(coste) + "?")) {
             controlador.finalizarReparacion(intervencion, resultado, coste);
             salida.println("Orden finalizada. El administrador puede emitir la factura.");
@@ -350,6 +351,16 @@ public final class Pantalla {
         return entrada.nextLine().strip();
     }
 
+    private double numero(String pregunta){
+        while(true){
+            try {
+                return Double.parseDouble(leer(pregunta));
+            } catch (NumberFormatException e){
+                salida.println("Introduce un número decimal utilizando el '.' como separador");
+            }
+        }
+    }
+
     private int entero(String pregunta) {
         while (true) {
             try {
@@ -360,10 +371,10 @@ public final class Pantalla {
         }
     }
 
-    private BigDecimal importe(String pregunta) {
+    private double importe(String pregunta) {
         while (true) {
             try {
-                return new BigDecimal(leer(pregunta).replace(',', '.'));
+                return numero(pregunta);
             } catch (NumberFormatException e) {
                 salida.println("Introduce un importe numérico, por ejemplo 35,50.");
             }
@@ -388,7 +399,7 @@ public final class Pantalla {
         return aceptado;
     }
 
-    private static String euros(BigDecimal importe) {
-        return importe.toPlainString().replace('.', ',') + " €";
+    private static String euros(double importe) {
+        return (importe + " €");
     }
 }

@@ -12,8 +12,6 @@ import taller.SolicitudPiezas;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class ControladorTest {
@@ -138,7 +136,7 @@ class ControladorTest {
     void unaBajaEntreElPresupuestoYLaConfirmacionNoReservaLaFlota() {
         Controlador administrador = new Controlador(taller);
         controlador.iniciarAlquiler(DatosDemo.DNI_CLIENTE, 2);
-        assertEquals(new BigDecimal("50.00"), controlador.introducirVehiculo("VC-01"));
+        assertEquals(50.00, controlador.introducirVehiculo("VC-01"));
         administrador.introducirDNI(DatosDemo.DNI_CLIENTE);
         administrador.confirmarBajaCliente();
         assertThrows(IllegalStateException.class, controlador::confirmarAlquiler);

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -51,7 +50,7 @@ class PantallaTest {
         assertTrue(salida.contains("Solicitud 1 registrada. Unidades solicitadas: 3"));
         assertTrue(salida.contains("Factura 1"));
         assertEquals("Estanco", taller.obtenerOrden(1).getResultado());
-        assertEquals(new BigDecimal("120.50"), taller.obtenerOrden(1).getFactura().getImporte());
+        assertEquals(120.50, taller.obtenerOrden(1).getFactura().getImporte());
         assertEquals(1, controlador.listarSolicitudes().size());
     }
 
@@ -84,7 +83,7 @@ class PantallaTest {
         assertTrue(salida.contains("Recibo de alquiler 1"));
         assertTrue(salida.contains("Reintegro por devolución anticipada: 55,00"));
         assertTrue(salida.contains("Resguardo de devolución 1"));
-        assertEquals(new BigDecimal("55.00"), taller.obtenerAlquiler(1).getPrecioTotal());
+        assertEquals(55.00, taller.obtenerAlquiler(1).getPrecioTotal());
         assertEquals(2, controlador.vehiculosDisponibles().size());
     }
 

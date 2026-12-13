@@ -1,7 +1,5 @@
 package taller;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 
 /** Orden asignada a un mecánico y al vehículo de un cliente (CU8, CU9, CU12 y CU14). */
@@ -15,7 +13,7 @@ public final class Orden_Reparacion {
     private String diagnostico = "";
     private String intervencion = "";
     private String resultado = "";
-    private BigDecimal coste = new BigDecimal("0.00");
+    private double coste = 0.00;
     private LocalDate fechaFinalizacion;
     private Factura factura;
 
@@ -43,11 +41,11 @@ public final class Orden_Reparacion {
         estado = "en reparación";
     }
 
-    public void finalizarReparacion(String intervencion, String resultado, BigDecimal coste, LocalDate fecha) {
+    public void finalizarReparacion(String intervencion, String resultado, double coste, LocalDate fecha) {
         exigirEstado("en reparación");
         String trabajo = textoObligatorio(intervencion, "intervención");
         String resultadoFinal = textoObligatorio(resultado, "resultado");
-        if (coste == null || coste.signum() < 0) {
+        if (coste < 0) {
             throw new IllegalArgumentException("El coste debe ser mayor o igual que cero.");
         }
         if (fecha == null || fecha.isBefore(this.fecha)) {
@@ -55,7 +53,7 @@ public final class Orden_Reparacion {
         }
         this.intervencion = trabajo;
         this.resultado = resultadoFinal;
-        this.coste = coste.setScale(2, RoundingMode.HALF_UP);
+        this.coste = (double) Math.round(coste * 100) / 100;
         this.fechaFinalizacion = fecha;
         estado = "finalizada";
     }
@@ -99,7 +97,7 @@ public final class Orden_Reparacion {
     public String getDiagnostico() { return diagnostico; }
     public String getIntervencion() { return intervencion; }
     public String getResultado() { return resultado; }
-    public BigDecimal getCoste() { return coste; }
+    public double getCoste() { return coste; }
     public Cliente getCliente() { return cliente; }
     public Vehiculo getVehiculo() { return vehiculo; }
     public Empleado getEmpleado() { return empleado; }

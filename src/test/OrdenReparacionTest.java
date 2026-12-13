@@ -10,7 +10,6 @@ import taller.Factura;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,7 +43,7 @@ class OrdenReparacionTest {
     @Test
     void noPermiteOmitirElInicioNiSobrescribirElDiagnostico() {
         assertThrows(IllegalStateException.class,
-                () -> orden.finalizarReparacion("Ajuste", "Correcto", BigDecimal.ZERO, fecha));
+                () -> orden.finalizarReparacion("Ajuste", "Correcto", 0, fecha));
         assertThrows(IllegalArgumentException.class, () -> orden.iniciarReparacion("  "));
         assertEquals("asignada", orden.getEstado());
         orden.iniciarReparacion("Fallo en el alternador");
@@ -56,16 +55,16 @@ class OrdenReparacionTest {
     void unErrorAlFinalizarNoPublicaDatosParciales() {
         orden.iniciarReparacion("Correa rota");
         assertThrows(IllegalArgumentException.class,
-                () -> orden.finalizarReparacion("Sustituir correa", "", BigDecimal.TEN, fecha));
+                () -> orden.finalizarReparacion("Sustituir correa", "", 10, fecha));
         assertThrows(IllegalArgumentException.class,
-                () -> orden.finalizarReparacion("Sustituir correa", "Correcto", new BigDecimal("-0.01"), fecha));
+                () -> orden.finalizarReparacion("Sustituir correa", "Correcto", -0.01, fecha));
         assertThrows(IllegalArgumentException.class,
-                () -> orden.finalizarReparacion("Sustituir correa", "Correcto", BigDecimal.TEN, fecha.minusDays(1)));
+                () -> orden.finalizarReparacion("Sustituir correa", "Correcto", 10, fecha.minusDays(1)));
         assertEquals("en reparación", orden.getEstado());
         assertEquals("", orden.getIntervencion());
         assertEquals("", orden.getResultado());
         assertNull(orden.getFechaFinalizacion());
-        assertEquals(new BigDecimal("0.00"), orden.getCoste());
+        assertEquals(0.00, orden.getCoste());
     }
 
     @Test
@@ -73,14 +72,14 @@ class OrdenReparacionTest {
         assertThrows(IllegalStateException.class, () -> orden.generarFactura(8, fecha));
         orden.iniciarReparacion("Batería descargada");
         LocalDate fin = fecha.plusDays(2);
-        orden.finalizarReparacion("Sustituir batería", "Arranque correcto", new BigDecimal("80.25"), fin);
+        orden.finalizarReparacion("Sustituir batería", "Arranque correcto",80.25, fin);
         assertEquals("finalizada", orden.getEstado());
         assertEquals(fin, orden.getFechaFinalizacion());
         assertNull(orden.getFactura());
         assertThrows(IllegalArgumentException.class, () -> orden.generarFactura(8, fecha));
         assertNull(orden.getFactura());
         Factura factura = orden.generarFactura(8, fin);
-        assertEquals(new BigDecimal("80.25"), factura.getImporte());
+        assertEquals(80.25, factura.getImporte());
         assertSame(orden, factura.getOrden());
         assertEquals(cliente.getDni(), factura.getDniCliente());
         assertEquals(8, factura.getId());
@@ -98,7 +97,7 @@ class OrdenReparacionTest {
         assertThrows(IllegalStateException.class, orden::cancelar);
         assertThrows(IllegalStateException.class, () -> orden.generarFactura(5, fecha));
         assertThrows(IllegalStateException.class,
-                () -> orden.finalizarReparacion("Ajuste", "Correcto", BigDecimal.ZERO, fecha));
+                () -> orden.finalizarReparacion("Ajuste", "Correcto",0, fecha));
     }
 
     @Test

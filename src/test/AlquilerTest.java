@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -29,7 +28,7 @@ class AlquilerTest {
     private final Vehiculo_Cortesia segundo = vehiculo("V2", "2222BBB", "20.05");
 
     private Vehiculo_Cortesia vehiculo(String id, String matricula, String tarifa) {
-        return new Vehiculo_Cortesia(id, "Seat", "Ibiza", "Blanco", matricula, new BigDecimal(tarifa));
+        return new Vehiculo_Cortesia(id, "Seat", "Ibiza", "Blanco", matricula, Double.parseDouble(tarifa));
     }
 
     private Alquiler borrador(int id) {
@@ -41,7 +40,7 @@ class AlquilerTest {
         Alquiler alquiler = borrador(1);
         assertThrows(IllegalStateException.class, alquiler::confirmarAlquiler);
         alquiler.añadirVehiculo(primero);
-        assertEquals(new BigDecimal("30.30"), alquiler.getPrecioTotal());
+        assertEquals(30.30, alquiler.getPrecioTotal());
         assertEquals(1, alquiler.getLineas().get(0).getCantidad());
         assertTrue(primero.estaDisponible());
         assertThrows(IllegalArgumentException.class, () -> alquiler.añadirVehiculo(primero));
@@ -56,7 +55,7 @@ class AlquilerTest {
         Alquiler alquiler = borrador(1);
         alquiler.añadirVehiculo(primero);
         alquiler.añadirVehiculo(segundo);
-        segundo.setPrecioDias(new BigDecimal("99.00"));
+        segundo.setPrecioDias(99.00);
         alquiler.confirmarAlquiler();
         assertEquals("alquilado", primero.getEstado());
         assertEquals("alquilado", segundo.getEstado());
@@ -64,22 +63,22 @@ class AlquilerTest {
         String recibo = alquiler.generarRecibo();
         assertTrue(recibo.contains("90.45"));
         LocalDate devolucion = INICIO.plusDays(dias);
-        assertEquals(new BigDecimal(ajuste), alquiler.calcularAjuste(devolucion));
+        assertEquals(ajuste, alquiler.calcularAjuste(devolucion));
         assertNull(alquiler.getFechaDevolucion());
-        assertEquals(new BigDecimal("90.45"), alquiler.getPrecioTotal());
+        assertEquals(90.45, alquiler.getPrecioTotal());
 
         alquiler.registrarDevolucion(devolucion);
 
         assertEquals("completado", alquiler.getEstado());
         assertEquals(devolucion, alquiler.getFechaDevolucion());
-        assertEquals(new BigDecimal(total), alquiler.getPrecioTotal());
-        assertEquals(new BigDecimal(ajuste), alquiler.getAjusteDevolucion());
+        assertEquals(total, alquiler.getPrecioTotal());
+        assertEquals(ajuste, alquiler.getAjusteDevolucion());
         assertTrue(alquiler.generarResguardo().contains(total));
         assertEquals(recibo, alquiler.generarRecibo());
         assertTrue(primero.estaDisponible());
         assertTrue(segundo.estaDisponible());
         assertEquals(2, alquiler.getLineas().size());
-        assertEquals(new BigDecimal("20.05"), alquiler.getLineas().get(1).getTarifaDiaria());
+        assertEquals(20.05, alquiler.getLineas().get(1).getTarifaDiaria());
         assertThrows(IllegalStateException.class, () -> alquiler.registrarDevolucion(devolucion));
     }
 

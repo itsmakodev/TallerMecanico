@@ -1,6 +1,5 @@
 package taller;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -85,7 +84,7 @@ public final class Controlador {
         return alquilerEnCurso;
     }
 
-    public BigDecimal introducirVehiculo(String id) {
+    public double introducirVehiculo(String id) {
         Alquiler alquiler = seleccionado(alquilerEnCurso, "Inicie primero el alquiler.");
         alquiler.añadirVehiculo(taller.obtenerVehiculoCortesia(id));
         return alquiler.getPrecioTotal();
@@ -98,10 +97,10 @@ public final class Controlador {
         return alquiler.generarRecibo();
     }
 
-    public BigDecimal introducirIDAlquiler(int id) {
+    public double introducirIDAlquiler(int id) {
         cancelarGestion();
         Alquiler alquiler = taller.obtenerAlquiler(id);
-        BigDecimal ajuste = alquiler.calcularAjuste(taller.fechaSistema());
+        double ajuste = alquiler.calcularAjuste(taller.fechaSistema());
         alquilerEnCurso = alquiler;
         return ajuste;
     }
@@ -152,7 +151,7 @@ public final class Controlador {
         orden.iniciarReparacion(diagnostico);
     }
 
-    public void finalizarReparacion(String intervencion, String resultado, BigDecimal coste) {
+    public void finalizarReparacion(String intervencion, String resultado, double coste) {
         Orden_Reparacion orden = seleccionado(ordenEnCurso, "Seleccione primero la orden.");
         verificarAsignacion(orden);
         orden.finalizarReparacion(intervencion, resultado, coste, taller.fechaSistema());
