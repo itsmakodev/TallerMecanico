@@ -1,5 +1,9 @@
 target/
 out/
+build/
 .idea/
 *.iml
-
+*.class
+*.jar
+taller.dat
+taller-*.tmp
